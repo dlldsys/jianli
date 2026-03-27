@@ -47,26 +47,10 @@
 
     <!-- 模板选择弹窗 -->
     <div v-if="showTemplateModal" class="modal-overlay" @click.self="showTemplateModal = false">
-      <div class="modal" style="max-width: 600px;">
+      <div class="modal" style="max-width: 400px;">
         <div class="modal-header">
-          <h2>选择模板与配色</h2>
+          <h2>选择主题配色</h2>
           <button class="modal-close" @click="showTemplateModal = false">&times;</button>
-        </div>
-        <div class="template-section">
-          <h4>选择模板</h4>
-          <div class="template-grid">
-            <div 
-              v-for="template in templates" 
-              :key="template.id"
-              :class="['template-card', { active: currentTemplate === template.id }]"
-              @click="selectTemplate(template.id)"
-            >
-              <div class="template-preview" :style="{ background: template.primaryColor + '20', borderTop: `4px solid ${template.primaryColor}` }">
-                模板预览
-              </div>
-              <h4>{{ template.name }}</h4>
-            </div>
-          </div>
         </div>
         <div class="template-section">
           <h4>自定义主题色</h4>
@@ -132,6 +116,7 @@ provide('updateProject', resumeComposable.updateProject)
 provide('removeProject', resumeComposable.removeProject)
 provide('updateAvatar', resumeComposable.updateAvatar)
 provide('updateBackground', resumeComposable.updateBackground)
+provide('updateRichContent', resumeComposable.updateRichContent)
 
 // 模式切换
 const currentMode = ref('form')
@@ -162,7 +147,13 @@ const selectTemplate = (templateId) => {
 }
 
 const setTemplateColor = (color) => {
+  customColor.value = color
   resumeComposable.updateTemplateColor(color)
+}
+
+// 监听颜色变化
+const handleColorInput = () => {
+  resumeComposable.updateTemplateColor(customColor.value)
 }
 
 // 导出功能
@@ -177,6 +168,9 @@ const handleExportPdf = async () => {
 
 // 初始化
 onMounted(() => {
+  if (resumeComposable.resume.value.primaryColor) {
+    customColor.value = resumeComposable.resume.value.primaryColor
+  }
   window.__resumeData = resumeComposable.resume.value
 })
 </script>

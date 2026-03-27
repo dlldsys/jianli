@@ -5,74 +5,80 @@
     
     <!-- 内容层 -->
     <div class="resume-content">
-      <div class="resume-header">
-        <img 
-          v-if="resume.personal.avatar" 
-          :src="resume.personal.avatar" 
-          class="resume-avatar" 
-          alt="头像" 
-        />
-        <div class="resume-header-info">
-          <h2>{{ resume.personal.name || '未填写姓名' }}</h2>
-          <p v-if="resume.personal.gender || resume.personal.age">性别: {{ resume.personal.gender || '-' }} | 年龄: {{ resume.personal.age || '-' }}</p>
-          <p v-if="resume.personal.phone">手机: {{ resume.personal.phone }}</p>
-          <p v-if="resume.personal.email">邮箱: {{ resume.personal.email }}</p>
-          <p v-if="resume.personal.location">居住地: {{ resume.personal.location }}</p>
-          <p v-if="resume.personal.salary" style="color: var(--primary); font-weight: 600;">期望薪资: {{ resume.personal.salary }}</p>
-        </div>
-      </div>
-
-      <!-- 个人优势 -->
-      <div v-if="resume.advantage" class="resume-section">
-        <h3>个人优势</h3>
-        <div class="resume-advantage" v-html="renderMarkdown(resume.advantage)"></div>
-      </div>
-
-      <!-- 工作经历 -->
-      <div v-if="resume.experience && resume.experience.length > 0" class="resume-section">
-        <h3>工作经历</h3>
-        <div v-for="exp in resume.experience" :key="exp.id" class="resume-item">
-          <div class="resume-item-header">
-            <h4>{{ exp.company || '公司名称' }}</h4>
-            <span>{{ formatDate(exp.startDate) }} - {{ formatDate(exp.endDate, '至今') }}</span>
+      <!-- 如果有富文本内容，显示富文本 -->
+      <div v-if="resume.richContent" class="rich-preview" v-html="resume.richContent"></div>
+      
+      <!-- 否则显示表单字段内容 -->
+      <template v-else>
+        <div class="resume-header">
+          <img 
+            v-if="resume.personal.avatar" 
+            :src="resume.personal.avatar" 
+            class="resume-avatar" 
+            alt="头像" 
+          />
+          <div class="resume-header-info">
+            <h2>{{ resume.personal.name || '未填写姓名' }}</h2>
+            <p v-if="resume.personal.gender || resume.personal.age">性别: {{ resume.personal.gender || '-' }} | 年龄: {{ resume.personal.age || '-' }}</p>
+            <p v-if="resume.personal.phone">手机: {{ resume.personal.phone }}</p>
+            <p v-if="resume.personal.email">邮箱: {{ resume.personal.email }}</p>
+            <p v-if="resume.personal.location">居住地: {{ resume.personal.location }}</p>
+            <p v-if="resume.personal.salary" style="color: var(--primary); font-weight: 600;">期望薪资: {{ resume.personal.salary }}</p>
           </div>
-          <p><strong>{{ exp.position || '职位' }}</strong></p>
-          <div v-if="exp.description" class="resume-description" v-html="renderMarkdown(exp.description)"></div>
         </div>
-      </div>
 
-      <!-- 学习经历 -->
-      <div v-if="resume.education && resume.education.length > 0" class="resume-section">
-        <h3>学习经历</h3>
-        <div v-for="edu in resume.education" :key="edu.id" class="resume-item">
-          <div class="resume-item-header">
-            <h4>{{ edu.school || '学校名称' }}</h4>
-            <span>{{ formatDate(edu.startDate) }} - {{ formatDate(edu.endDate) }}</span>
+        <!-- 个人优势 -->
+        <div v-if="resume.advantage" class="resume-section">
+          <h3>个人优势</h3>
+          <div class="resume-advantage" v-html="renderMarkdown(resume.advantage)"></div>
+        </div>
+
+        <!-- 工作经历 -->
+        <div v-if="resume.experience && resume.experience.length > 0" class="resume-section">
+          <h3>工作经历</h3>
+          <div v-for="exp in resume.experience" :key="exp.id" class="resume-item">
+            <div class="resume-item-header">
+              <h4>{{ exp.company || '公司名称' }}</h4>
+              <span>{{ formatDate(exp.startDate) }} - {{ formatDate(exp.endDate, '至今') }}</span>
+            </div>
+            <p><strong>{{ exp.position || '职位' }}</strong></p>
+            <div v-if="exp.description" class="resume-description" v-html="renderMarkdown(exp.description)"></div>
           </div>
-          <p>{{ edu.major || '专业' }} | {{ edu.degree || '学历' }}</p>
         </div>
-      </div>
 
-      <!-- 技能特长 -->
-      <div v-if="resume.skills && resume.skills.length > 0" class="resume-section">
-        <h3>技能特长</h3>
-        <div class="resume-skills">
-          <span v-for="skill in resume.skills" :key="skill" class="resume-skill-tag">{{ skill }}</span>
-        </div>
-      </div>
-
-      <!-- 项目经历 -->
-      <div v-if="resume.projects && resume.projects.length > 0" class="resume-section">
-        <h3>项目经历</h3>
-        <div v-for="proj in resume.projects" :key="proj.id" class="resume-item">
-          <div class="resume-item-header">
-            <h4>{{ proj.name || '项目名称' }}</h4>
-            <span>{{ formatDate(proj.startDate) }} - {{ formatDate(proj.endDate) }}</span>
+        <!-- 学习经历 -->
+        <div v-if="resume.education && resume.education.length > 0" class="resume-section">
+          <h3>学习经历</h3>
+          <div v-for="edu in resume.education" :key="edu.id" class="resume-item">
+            <div class="resume-item-header">
+              <h4>{{ edu.school || '学校名称' }}</h4>
+              <span>{{ formatDate(edu.startDate) }} - {{ formatDate(edu.endDate) }}</span>
+            </div>
+            <p>{{ edu.major || '专业' }} | {{ edu.degree || '学历' }}</p>
           </div>
-          <p><strong>{{ proj.role || '角色' }}</strong></p>
-          <div v-if="proj.description" class="resume-description" v-html="renderMarkdown(proj.description)"></div>
         </div>
-      </div>
+
+        <!-- 技能特长 -->
+        <div v-if="resume.skills && resume.skills.length > 0" class="resume-section">
+          <h3>技能特长</h3>
+          <div class="resume-skills">
+            <span v-for="skill in resume.skills" :key="skill" class="resume-skill-tag">{{ skill }}</span>
+          </div>
+        </div>
+
+        <!-- 项目经历 -->
+        <div v-if="resume.projects && resume.projects.length > 0" class="resume-section">
+          <h3>项目经历</h3>
+          <div v-for="proj in resume.projects" :key="proj.id" class="resume-item">
+            <div class="resume-item-header">
+              <h4>{{ proj.name || '项目名称' }}</h4>
+              <span>{{ formatDate(proj.startDate) }} - {{ formatDate(proj.endDate) }}</span>
+            </div>
+            <p><strong>{{ proj.role || '角色' }}</strong></p>
+            <div v-if="proj.description" class="resume-description" v-html="renderMarkdown(proj.description)"></div>
+          </div>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -172,6 +178,74 @@ watch(() => resume.value, (newVal) => {
   z-index: 1;
   padding: 2rem;
   background: transparent;
+}
+
+/* 富文本预览样式 */
+.rich-preview {
+  line-height: 1.8;
+}
+
+.rich-preview :deep(h1) {
+  font-size: 1.75rem;
+  color: var(--template-primary, var(--primary));
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 3px solid var(--template-primary, var(--primary));
+}
+
+.rich-preview :deep(h2) {
+  font-size: 1.25rem;
+  color: var(--template-primary, var(--primary));
+  margin: 1.5rem 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--template-primary, var(--primary));
+}
+
+.rich-preview :deep(h3) {
+  font-size: 1.1rem;
+  color: #333;
+  margin: 1rem 0 0.5rem;
+}
+
+.rich-preview :deep(h4) {
+  font-size: 1rem;
+  color: #333;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.rich-preview :deep(p) {
+  margin-bottom: 0.75rem;
+  color: #555;
+}
+
+.rich-preview :deep(ul),
+.rich-preview :deep(ol) {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.rich-preview :deep(li) {
+  margin-bottom: 0.5rem;
+}
+
+.rich-preview :deep(strong) {
+  font-weight: 600;
+  color: #333;
+}
+
+.rich-preview :deep(em) {
+  font-style: italic;
+}
+
+.rich-preview :deep(a) {
+  color: var(--template-primary, var(--primary));
+  text-decoration: underline;
+}
+
+.rich-preview :deep(hr) {
+  border: none;
+  border-top: 1px dashed #e5e7eb;
+  margin: 1.5rem 0;
 }
 
 .resume-header {

@@ -61,14 +61,14 @@
         <div class="pane-header">
           <span>实时预览</span>
         </div>
-        <div class="preview-content" v-html="editor?.getHTML()"></div>
+        <div class="preview-content" v-html="previewContent"></div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, inject } from 'vue'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -80,6 +80,8 @@ import { Color } from '@tiptap/extension-color'
 import HorizontalRule from '@tiptap/extension-horizontal-rule'
 
 const getResume = () => window.__resumeData
+const updateRichContent = inject('updateRichContent')
+const previewContent = ref('')
 
 const generateInitialContent = () => {
   const resume = getResume()
@@ -186,9 +188,9 @@ const editor = useEditor({
     HorizontalRule
   ],
   onUpdate: ({ editor }) => {
-    const r = getResume()
-    if (r) {
-      r.richContent = editor.getHTML()
+    previewContent.value = editor.getHTML()
+    if (updateRichContent) {
+      updateRichContent(editor.getHTML())
     }
   }
 })
@@ -212,15 +214,20 @@ defineExpose({ editor })
 let dataCheckInterval = null
 
 onMounted(() => {
+  if (editor.value) {
+    previewContent.value = editor.value.getHTML()
+  }
+  
   dataCheckInterval = setInterval(() => {
     const resume = getResume()
     if (resume?.richContent && editor.value) {
       const currentContent = editor.value.getHTML()
       if (currentContent !== resume.richContent && !document.activeElement?.closest?.('.ProseMirror')) {
         editor.value.commands.setContent(resume.richContent)
+        previewContent.value = resume.richContent
       }
     }
-  }, 1000)
+  }, 500)
 })
 
 onUnmounted(() => {

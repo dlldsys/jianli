@@ -24,7 +24,10 @@ function saveToStorage() {
   }
 }
 
-watch(resume, saveToStorage, { deep: true })
+watch(resume, (newVal) => {
+  saveToStorage()
+  window.__resumeData = newVal
+}, { deep: true })
 
 export function useResume() {
   const updatePersonal = (field, value) => {
@@ -110,6 +113,10 @@ export function useResume() {
     resume.value.personal.background = base64
   }
 
+  const updateRichContent = (content) => {
+    resume.value.richContent = content
+  }
+
   const setTemplate = (templateId) => {
     currentTemplate.value = templateId
   }
@@ -168,6 +175,7 @@ export function useResume() {
     removeProject,
     updateAvatar,
     updateBackground,
+    updateRichContent,
     setTemplate,
     updateTemplateColor,
     exportJson,
