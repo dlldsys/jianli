@@ -36,7 +36,7 @@
         <!-- 工作经历 -->
         <div v-if="resume.experience && resume.experience.length > 0" class="resume-section">
           <h3>工作经历</h3>
-          <div v-for="exp in resume.experience" :key="exp.id" class="resume-item">
+          <div v-for="(exp, idx) in resume.experience" :key="exp.id" class="resume-item">
             <div class="resume-item-header">
               <h4>{{ exp.company || '公司名称' }}</h4>
               <span>{{ formatDate(exp.startDate) }} - {{ formatDate(exp.endDate, '至今') }}</span>
@@ -84,7 +84,8 @@
 </template>
 
 <script setup>
-import { computed, inject, watch } from 'vue'
+import { computed } from 'vue'
+import { useResume } from '../composables/useResume.js'
 import { resumeTemplates } from '../data/defaultResume.js'
 
 const props = defineProps({
@@ -94,15 +95,38 @@ const props = defineProps({
   }
 })
 
-const resume = inject('resume')
+const { resume } = useResume()
+
+// 强制响应式追踪：确保访问所有关键属性，任何变化都会触发重新渲染
+const resumeData = computed(() => {
+  const data = resume.value
+  return {
+    name: data.personal?.name,
+    gender: data.personal?.gender,
+    age: data.personal?.age,
+    phone: data.personal?.phone,
+    email: data.personal?.email,
+    location: data.personal?.location,
+    salary: data.personal?.salary,
+    avatar: data.personal?.avatar,
+    background: data.personal?.background,
+    advantage: data.advantage,
+    richContent: data.richContent,
+    expLen: data.experience?.length || 0,
+    eduLen: data.education?.length || 0,
+    skillLen: data.skills?.length || 0,
+    projLen: data.projects?.length || 0,
+    primaryColor: data.primaryColor
+  }
+})
 
 const currentTemplate = computed(() => {
   return resumeTemplates.find(t => t.id === props.templateId) || resumeTemplates[0]
 })
 
 const templateStyle = computed(() => ({
-  '--template-primary': resume.value.primaryColor || currentTemplate.value.primaryColor,
-  '--template-bg-url': resume.value.personal.background ? `url(${resume.value.personal.background})` : 'none'
+  '--template-primary': resumeData.value.primaryColor || currentTemplate.value.primaryColor,
+  '--template-bg-url': resumeData.value.background ? `url(${resumeData.value.background})` : 'none'
 }))
 
 const formatDate = (dateStr, defaultText = '') => {
@@ -135,10 +159,6 @@ const renderMarkdown = (text) => {
   }
   return `<p>${html}</p>`
 }
-
-watch(() => resume.value, (newVal) => {
-  window.__resumeData = newVal
-}, { deep: true, immediate: true })
 </script>
 
 <style scoped>

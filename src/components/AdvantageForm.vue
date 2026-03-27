@@ -14,8 +14,7 @@
 </template>
 
 <script setup>
-import { inject } from 'vue'
+import { useResume } from '../composables/useResume.js'
 
-const resume = inject('resume')
-const updateAdvantage = inject('updateAdvantage')
+const { resume, updateAdvantage } = useResume()
 </script>

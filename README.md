@@ -2,7 +2,7 @@
 
 一个功能完整的在线简历编辑工具，基于 Vue 3 构建，支持表单编辑、富文本编辑、PDF 导出，可直接部署到 GitHub Pages。
 
-**在线访问地址**: https://d-codes.github.io/jianli/
+**在线访问地址**: https://dlldsys.github.io/jianli/
 
 ## 功能特性
 

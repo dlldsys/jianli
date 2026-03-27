@@ -20,11 +20,10 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue'
+import { ref } from 'vue'
+import { useResume } from '../composables/useResume.js'
 
-const resume = inject('resume')
-const addSkill = inject('addSkill')
-const removeSkill = inject('removeSkill')
+const { resume, addSkill, removeSkill } = useResume()
 
 const newSkill = ref('')
 

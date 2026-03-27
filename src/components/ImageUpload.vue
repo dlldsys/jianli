@@ -35,11 +35,10 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue'
+import { ref } from 'vue'
+import { useResume } from '../composables/useResume.js'
 
-const resume = inject('resume')
-const updateAvatar = inject('updateAvatar')
-const updateBackground = inject('updateBackground')
+const { resume, updateAvatar, updateBackground } = useResume()
 
 const avatarInput = ref(null)
 const bgInput = ref(null)

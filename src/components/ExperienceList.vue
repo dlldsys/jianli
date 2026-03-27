@@ -65,12 +65,9 @@
 </template>
 
 <script setup>
-import { inject } from 'vue'
+import { useResume } from '../composables/useResume.js'
 
-const resume = inject('resume')
-const addExperience = inject('addExperience')
-const updateExperience = inject('updateExperience')
-const removeExperience = inject('removeExperience')
+const { resume, addExperience, updateExperience, removeExperience } = useResume()
 </script>
 
 <style scoped>
