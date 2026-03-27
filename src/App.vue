@@ -72,13 +72,15 @@
           <h4>自定义主题色</h4>
           <div class="color-picker-row">
             <div class="color-presets">
-              <span 
+              <button 
                 v-for="color in presetColors" 
                 :key="color"
+                type="button"
                 class="color-preset"
                 :style="{ background: color }"
+                :class="{ active: customColor === color }"
                 @click="setTemplateColor(color)"
-              ></span>
+              ></button>
             </div>
             <div class="color-input-group">
               <label>选择颜色:</label>
@@ -160,10 +162,7 @@ const selectTemplate = (templateId) => {
 }
 
 const setTemplateColor = (color) => {
-  const activeTemplate = templates.value.find(t => t.id === resumeComposable.currentTemplate.value)
-  if (activeTemplate) {
-    activeTemplate.primaryColor = color
-  }
+  resumeComposable.updateTemplateColor(color)
 }
 
 // 导出功能
@@ -219,11 +218,17 @@ onMounted(() => {
   cursor: pointer;
   border: 2px solid transparent;
   transition: all 0.2s;
+  padding: 0;
 }
 
 .color-preset:hover {
   transform: scale(1.1);
   border-color: #333;
+}
+
+.color-preset.active {
+  border-color: #333;
+  box-shadow: 0 0 0 2px white, 0 0 0 4px #333;
 }
 
 .color-input-group {

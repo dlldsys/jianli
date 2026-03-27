@@ -95,7 +95,7 @@ const currentTemplate = computed(() => {
 })
 
 const templateStyle = computed(() => ({
-  '--template-primary': currentTemplate.value.primaryColor,
+  '--template-primary': resume.value.primaryColor || currentTemplate.value.primaryColor,
   '--template-bg-url': resume.value.personal.background ? `url(${resume.value.personal.background})` : 'none'
 }))
 

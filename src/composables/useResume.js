@@ -114,6 +114,10 @@ export function useResume() {
     currentTemplate.value = templateId
   }
 
+  const updateTemplateColor = (color) => {
+    resume.value.primaryColor = color
+  }
+
   const exportJson = () => {
     const dataStr = JSON.stringify(resume.value, null, 2)
     const blob = new Blob([dataStr], { type: 'application/json' })
@@ -165,6 +169,7 @@ export function useResume() {
     updateAvatar,
     updateBackground,
     setTemplate,
+    updateTemplateColor,
     exportJson,
     importJson,
     resetResume
