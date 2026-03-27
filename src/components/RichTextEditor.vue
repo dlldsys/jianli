@@ -169,6 +169,43 @@ const formatDate = (d) => {
   return d
 }
 
+const parseHtmlToFormData = (html) => {
+  // 简单的HTML解析，提取基本信息
+  const tempDiv = document.createElement('div')
+  tempDiv.innerHTML = html
+  
+  const h1 = tempDiv.querySelector('h1')
+  const paragraphs = Array.from(tempDiv.querySelectorAll('p'))
+  
+  const updatePersonal = inject('updatePersonal')
+  const updateAdvantage = inject('updateAdvantage')
+  
+  if (h1 && updatePersonal) {
+    updatePersonal('name', h1.textContent.trim())
+  }
+  
+  // 解析基本信息段落
+  if (paragraphs.length > 0 && paragraphs[0].textContent.includes('|')) {
+    const metaText = paragraphs[0].textContent
+    const parts = metaText.split('|').map(part => part.trim())
+    
+    if (parts.length >= 1 && updatePersonal) updatePersonal('gender', parts[0].replace('岁', ''))
+    if (parts.length >= 2 && updatePersonal) updatePersonal('age', parts[1].replace('岁', ''))
+    if (parts.length >= 3 && updatePersonal) updatePersonal('phone', parts[2])
+    if (parts.length >= 4 && updatePersonal) updatePersonal('email', parts[3])
+  }
+  
+  // 解析个人优势
+  const h2Elements = Array.from(tempDiv.querySelectorAll('h2'))
+  const advantageH2 = h2Elements.find(h2 => h2.textContent.includes('个人优势'))
+  if (advantageH2 && updateAdvantage) {
+    const nextP = advantageH2.nextElementSibling
+    if (nextP && nextP.tagName === 'P') {
+      updateAdvantage(nextP.textContent.replace(/<br>/g, '\n'))
+    }
+  }
+}
+
 const editor = useEditor({
   content: generateInitialContent(),
   extensions: [
@@ -188,10 +225,13 @@ const editor = useEditor({
     HorizontalRule
   ],
   onUpdate: ({ editor }) => {
-    previewContent.value = editor.getHTML()
+    const html = editor.getHTML()
+    previewContent.value = html
     if (updateRichContent) {
-      updateRichContent(editor.getHTML())
+      updateRichContent(html)
     }
+    // 反向同步到表单字段
+    parseHtmlToFormData(html)
   }
 })
 
@@ -220,11 +260,18 @@ onMounted(() => {
   
   dataCheckInterval = setInterval(() => {
     const resume = getResume()
-    if (resume?.richContent && editor.value) {
-      const currentContent = editor.value.getHTML()
-      if (currentContent !== resume.richContent && !document.activeElement?.closest?.('.ProseMirror')) {
-        editor.value.commands.setContent(resume.richContent)
-        previewContent.value = resume.richContent
+    if (!resume || !editor.value) return
+    
+    const currentContent = editor.value.getHTML()
+    const formData = generateInitialContent()
+    
+    // 如果表单数据有变化且富文本编辑器没有焦点，更新富文本内容
+    if (currentContent !== formData && !document.activeElement?.closest?.('.ProseMirror')) {
+      // 如果存在 richContent，优先使用；否则使用表单数据
+      const targetContent = resume.richContent || formData
+      if (currentContent !== targetContent) {
+        editor.value.commands.setContent(targetContent)
+        previewContent.value = targetContent
       }
     }
   }, 500)
