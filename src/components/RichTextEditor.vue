@@ -1,5 +1,14 @@
 <template>
   <div class="full-editor-wrapper">
+    <div class="sync-bar">
+      <button class="btn-sync sync-from-form" @click="syncFromForm">
+        从表单同步
+      </button>
+      <button class="btn-sync sync-to-form" @click="syncToForm">
+        同步到表单
+      </button>
+      <span class="sync-hint">富文本编辑不会自动覆盖表单数据，可手动同步</span>
+    </div>
     <div class="editor-content">
       <div class="editor-pane">
         <div class="pane-header">
@@ -78,87 +87,12 @@ import TextAlign from '@tiptap/extension-text-align'
 import { TextStyle } from '@tiptap/extension-text-style'
 import { Color } from '@tiptap/extension-color'
 import HorizontalRule from '@tiptap/extension-horizontal-rule'
+import { useResume } from '../composables/useResume.js'
 
-const getResume = () => window.__resumeData
-const updateRichContent = inject('updateRichContent')
+// 使用 useResume 获取响应式数据（不再用 window.__resumeData）
+const { resume, updateRichContent, updatePersonal, updateAdvantage } = useResume()
+
 const previewContent = ref('')
-
-const generateInitialContent = () => {
-  const resume = getResume()
-  if (!resume) return ''
-  
-  const p = resume.personal || {}
-  let html = ''
-  
-  if (p.name) {
-    html += `<h1>${p.name}</h1>`
-  }
-  
-  let meta = []
-  if (p.gender) meta.push(p.gender)
-  if (p.age) meta.push(`${p.age}岁`)
-  if (p.phone) meta.push(p.phone)
-  if (p.email) meta.push(p.email)
-  if (meta.length > 0) {
-    html += `<p>${meta.join(' | ')}</p>`
-  }
-  
-  if (p.location) html += `<p>📍 ${p.location}</p>`
-  if (p.salary) html += `<p>💰 ${p.salary}</p>`
-  
-  if (resume.advantage) {
-    html += `<h2>个人优势</h2><p>${resume.advantage.replace(/\n/g, '<br>')}</p>`
-  }
-  
-  if (resume.experience && resume.experience.length > 0) {
-    html += `<h2>工作经历</h2>`
-    resume.experience.forEach(exp => {
-      html += `<h3>${exp.company || '-'}</h3>`
-      html += `<p><strong>${exp.position || '-'}</strong></p>`
-      if (exp.startDate || exp.endDate) {
-        html += `<p>${formatDate(exp.startDate)} - ${exp.endDate ? formatDate(exp.endDate) : '至今'}</p>`
-      }
-      if (exp.description) {
-        html += `<p>${exp.description.replace(/\n/g, '<br>')}</p>`
-      }
-    })
-  }
-  
-  if (resume.education && resume.education.length > 0) {
-    html += `<h2>学习经历</h2>`
-    resume.education.forEach(edu => {
-      html += `<h3>${edu.school || '-'}</h3>`
-      html += `<p>${edu.major || '-'} | ${edu.degree || '-'}</p>`
-      if (edu.startDate || edu.endDate) {
-        html += `<p>${formatDate(edu.startDate)} - ${formatDate(edu.endDate)}</p>`
-      }
-    })
-  }
-  
-  if (resume.skills && resume.skills.length > 0) {
-    html += `<h2>技能特长</h2><ul>`
-    resume.skills.forEach(skill => {
-      html += `<li>${skill}</li>`
-    })
-    html += `</ul>`
-  }
-  
-  if (resume.projects && resume.projects.length > 0) {
-    html += `<h2>项目经历</h2>`
-    resume.projects.forEach(proj => {
-      html += `<h3>${proj.name || '-'}</h3>`
-      html += `<p><strong>${proj.role || '-'}</strong></p>`
-      if (proj.startDate || proj.endDate) {
-        html += `<p>${formatDate(proj.startDate)} - ${formatDate(proj.endDate)}</p>`
-      }
-      if (proj.description) {
-        html += `<p>${proj.description.replace(/\n/g, '<br>')}</p>`
-      }
-    })
-  }
-  
-  return html
-}
 
 const formatDate = (d) => {
   if (!d) return ''
@@ -169,45 +103,143 @@ const formatDate = (d) => {
   return d
 }
 
+const generateInitialContent = () => {
+  const r = resume.value
+  if (!r) return ''
+
+  const p = r.personal || {}
+  let html = ''
+
+  // 头像
+  if (p.avatar) {
+    html += `<p><img src="${p.avatar}" alt="头像" style="width:100px;height:100px;border-radius:8px;object-fit:cover;" /></p>`
+  }
+
+  if (p.name) {
+    html += `<h1>${p.name}</h1>`
+  }
+
+  let meta = []
+  if (p.gender) meta.push(p.gender)
+  if (p.age) meta.push(`${p.age}岁`)
+  if (p.phone) meta.push(p.phone)
+  if (p.email) meta.push(p.email)
+  if (meta.length > 0) {
+    html += `<p>${meta.join(' | ')}</p>`
+  }
+
+  if (p.location) html += `<p>📍 ${p.location}</p>`
+  if (p.salary) html += `<p>💰 ${p.salary}</p>`
+
+  if (r.advantage) {
+    html += `<h2>个人优势</h2><p>${r.advantage.replace(/\n/g, '<br>')}</p>`
+  }
+
+  if (r.experience && r.experience.length > 0) {
+    html += `<h2>工作经历</h2>`
+    r.experience.forEach(exp => {
+      html += `<h3>${exp.company || '-'}</h3>`
+      html += `<p><strong>${exp.position || '-'}</strong></p>`
+      if (exp.startDate || exp.endDate) {
+        html += `<p>${formatDate(exp.startDate)} - ${exp.endDate ? formatDate(exp.endDate) : '至今'}</p>`
+      }
+      if (exp.description) {
+        html += `<p>${exp.description.replace(/\n/g, '<br>')}</p>`
+      }
+    })
+  }
+
+  if (r.education && r.education.length > 0) {
+    html += `<h2>学习经历</h2>`
+    r.education.forEach(edu => {
+      html += `<h3>${edu.school || '-'}</h3>`
+      html += `<p>${edu.major || '-'} | ${edu.degree || '-'}</p>`
+      if (edu.startDate || edu.endDate) {
+        html += `<p>${formatDate(edu.startDate)} - ${formatDate(edu.endDate)}</p>`
+      }
+    })
+  }
+
+  if (r.skills && r.skills.length > 0) {
+    html += `<h2>技能特长</h2><ul>`
+    r.skills.forEach(skill => {
+      html += `<li>${skill}</li>`
+    })
+    html += `</ul>`
+  }
+
+  if (r.projects && r.projects.length > 0) {
+    html += `<h2>项目经历</h2>`
+    r.projects.forEach(proj => {
+      html += `<h3>${proj.name || '-'}</h3>`
+      html += `<p><strong>${proj.role || '-'}</strong></p>`
+      if (proj.startDate || proj.endDate) {
+        html += `<p>${formatDate(proj.startDate)} - ${formatDate(proj.endDate)}</p>`
+      }
+      if (proj.description) {
+        html += `<p>${proj.description.replace(/\n/g, '<br>')}</p>`
+      }
+    })
+  }
+
+  return html
+}
+
+// 从表单同步到富文本编辑器（手动触发）
+const syncFromForm = () => {
+  if (!editor.value) return
+  const content = generateInitialContent()
+  editor.value.commands.setContent(content)
+  previewContent.value = content
+  updateRichContent(content)
+}
+
+// 从富文本同步到表单（手动触发）
+const syncToForm = () => {
+  if (!editor.value) return
+  const html = editor.value.getHTML()
+  parseHtmlToFormData(html)
+}
+
+// HTML 解析为表单数据（只在手动触发时调用）
 const parseHtmlToFormData = (html) => {
-  // 简单的HTML解析，提取基本信息
   const tempDiv = document.createElement('div')
   tempDiv.innerHTML = html
-  
+
   const h1 = tempDiv.querySelector('h1')
   const paragraphs = Array.from(tempDiv.querySelectorAll('p'))
-  
-  const updatePersonal = inject('updatePersonal')
-  const updateAdvantage = inject('updateAdvantage')
-  
-  if (h1 && updatePersonal) {
+
+  if (h1) {
     updatePersonal('name', h1.textContent.trim())
   }
-  
-  // 解析基本信息段落
+
+  // 解析基本信息段落（含 | 分隔符的第一段）
   if (paragraphs.length > 0 && paragraphs[0].textContent.includes('|')) {
     const metaText = paragraphs[0].textContent
     const parts = metaText.split('|').map(part => part.trim())
-    
-    if (parts.length >= 1 && updatePersonal) updatePersonal('gender', parts[0].replace('岁', ''))
-    if (parts.length >= 2 && updatePersonal) updatePersonal('age', parts[1].replace('岁', ''))
-    if (parts.length >= 3 && updatePersonal) updatePersonal('phone', parts[2])
-    if (parts.length >= 4 && updatePersonal) updatePersonal('email', parts[3])
+
+    if (parts.length >= 1) updatePersonal('gender', parts[0].replace(/岁$/, '').trim())
+    if (parts.length >= 2) updatePersonal('age', parts[1].replace(/岁$/, '').trim())
+    if (parts.length >= 3) updatePersonal('phone', parts[2])
+    if (parts.length >= 4) updatePersonal('email', parts[3])
   }
-  
+
   // 解析个人优势
   const h2Elements = Array.from(tempDiv.querySelectorAll('h2'))
   const advantageH2 = h2Elements.find(h2 => h2.textContent.includes('个人优势'))
-  if (advantageH2 && updateAdvantage) {
+  if (advantageH2) {
     const nextP = advantageH2.nextElementSibling
     if (nextP && nextP.tagName === 'P') {
-      updateAdvantage(nextP.textContent.replace(/<br>/g, '\n'))
+      updateAdvantage(nextP.innerHTML.replace(/<br\s*\/?>/g, '\n'))
     }
   }
 }
 
+// 编辑器初始化：如果有已保存的 richContent 就用它，否则从表单生成
+const initialContent = resume.value.richContent || generateInitialContent()
+
 const editor = useEditor({
-  content: generateInitialContent(),
+  content: initialContent,
   extensions: [
     StarterKit,
     Placeholder.configure({
@@ -227,60 +259,34 @@ const editor = useEditor({
   onUpdate: ({ editor }) => {
     const html = editor.getHTML()
     previewContent.value = html
-    if (updateRichContent) {
-      updateRichContent(html)
-    }
-    // 反向同步到表单字段
-    parseHtmlToFormData(html)
+    // 只更新 richContent 用于预览，不再自动反向覆盖表单
+    updateRichContent(html)
   }
 })
 
 const setLink = () => {
   const previousUrl = editor.value?.getAttributes('link').href
   const url = window.prompt('输入链接地址:', previousUrl || '')
-  
+
   if (url === null) return
-  
+
   if (url === '') {
     editor.value?.chain().focus().extendMarkRange('link').unsetLink().run()
     return
   }
-  
+
   editor.value?.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
 }
 
-defineExpose({ editor })
-
-let dataCheckInterval = null
+defineExpose({ editor, syncFromForm, syncToForm })
 
 onMounted(() => {
   if (editor.value) {
     previewContent.value = editor.value.getHTML()
   }
-  
-  dataCheckInterval = setInterval(() => {
-    const resume = getResume()
-    if (!resume || !editor.value) return
-    
-    const currentContent = editor.value.getHTML()
-    const formData = generateInitialContent()
-    
-    // 如果表单数据有变化且富文本编辑器没有焦点，更新富文本内容
-    if (currentContent !== formData && !document.activeElement?.closest?.('.ProseMirror')) {
-      // 如果存在 richContent，优先使用；否则使用表单数据
-      const targetContent = resume.richContent || formData
-      if (currentContent !== targetContent) {
-        editor.value.commands.setContent(targetContent)
-        previewContent.value = targetContent
-      }
-    }
-  }, 500)
 })
 
 onUnmounted(() => {
-  if (dataCheckInterval) {
-    clearInterval(dataCheckInterval)
-  }
   editor.value?.destroy()
 })
 </script>
@@ -291,6 +297,52 @@ onUnmounted(() => {
   flex-direction: column;
   height: 100%;
   width: 100%;
+}
+
+.sync-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+
+.btn-sync {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: white;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.sync-from-form {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.sync-from-form:hover {
+  background: var(--primary);
+  color: white;
+}
+
+.sync-to-form {
+  color: var(--success, #10b981);
+  border-color: var(--success, #10b981);
+}
+
+.sync-to-form:hover {
+  background: var(--success, #10b981);
+  color: white;
+}
+
+.sync-hint {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  margin-left: 0.5rem;
 }
 
 .editor-content {
@@ -425,6 +477,13 @@ onUnmounted(() => {
   color: var(--primary, #4f46e5);
   text-decoration: underline;
 }
+
+.preview-content :deep(img) {
+  max-width: 100px;
+  max-height: 100px;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
 </style>
 
 <style>
@@ -503,5 +562,12 @@ onUnmounted(() => {
 
 .ProseMirror p {
   margin-bottom: 0.75rem;
+}
+
+.ProseMirror img {
+  max-width: 100px;
+  max-height: 100px;
+  border-radius: 0.5rem;
+  object-fit: cover;
 }
 </style>

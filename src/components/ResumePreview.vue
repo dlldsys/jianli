@@ -2,21 +2,24 @@
   <div id="resume-preview" class="resume-template" :style="templateStyle">
     <!-- 背景图片层 -->
     <div v-if="resume.personal.background" class="resume-background"></div>
-    
+
     <!-- 内容层 -->
     <div class="resume-content">
+      <!-- 头像始终渲染，与 richContent 无关 -->
+      <div v-if="resume.personal.avatar" class="resume-avatar-wrapper">
+        <img
+          :src="resume.personal.avatar"
+          class="resume-avatar"
+          alt="头像"
+        />
+      </div>
+
       <!-- 如果有富文本内容，显示富文本 -->
       <div v-if="resume.richContent" class="rich-preview" v-html="resume.richContent"></div>
-      
+
       <!-- 否则显示表单字段内容 -->
       <template v-else>
         <div class="resume-header">
-          <img 
-            v-if="resume.personal.avatar" 
-            :src="resume.personal.avatar" 
-            class="resume-avatar" 
-            alt="头像" 
-          />
           <div class="resume-header-info">
             <h2>{{ resume.personal.name || '未填写姓名' }}</h2>
             <p v-if="resume.personal.gender || resume.personal.age">性别: {{ resume.personal.gender || '-' }} | 年龄: {{ resume.personal.age || '-' }}</p>
@@ -200,6 +203,22 @@ const renderMarkdown = (text) => {
   background: transparent;
 }
 
+/* 头像始终渲染 */
+.resume-avatar-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.resume-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 0.5rem;
+  object-fit: cover;
+  border: 3px solid var(--template-primary, var(--primary));
+  flex-shrink: 0;
+}
+
 /* 富文本预览样式 */
 .rich-preview {
   line-height: 1.8;
@@ -268,21 +287,19 @@ const renderMarkdown = (text) => {
   margin: 1.5rem 0;
 }
 
+.rich-preview :deep(img) {
+  max-width: 100px;
+  max-height: 100px;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
 .resume-header {
   display: flex;
   gap: 1.5rem;
   margin-bottom: 1.5rem;
   padding-bottom: 1.5rem;
   border-bottom: 3px solid var(--template-primary, var(--primary));
-}
-
-.resume-avatar {
-  width: 100px;
-  height: 100px;
-  border-radius: 0.5rem;
-  object-fit: cover;
-  border: 3px solid var(--template-primary, var(--primary));
-  flex-shrink: 0;
 }
 
 .resume-header-info h2 {
